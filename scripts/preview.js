@@ -1,0 +1,9 @@
+import { marked } from 'marked';
+import { readFileSync, writeFileSync } from 'node:fs';
+const root = new URL('../', import.meta.url);
+const source = readFileSync(new URL('README.md', root), 'utf8');
+const content = marked.parse(source).replace(/src="(assets\/[^"]+)"/g, (_, path) => `src="data:${path.endsWith(".png") ? "image/png" : path.endsWith(".jpg") ? "image/jpeg" : "image/svg+xml"};base64,${readFileSync(new URL(path, root)).toString('base64')}"`);
+const css = `*{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f0f6fc;line-height:1.65}main{max-width:900px;margin:auto}article{padding:32px;background:#0d1117;border:1px solid #30363d;border-radius:8px}img{max-width:100%;height:auto}p,li,td{font-size:16px}h2{font-size:24px;line-height:1.4;padding-bottom:8px;border-bottom:1px solid #30363d;margin-top:28px}a{color:#58a6ff;text-decoration:none}a:hover{text-decoration:underline}table{border-collapse:collapse;width:100%}td,th{padding:10px 14px;border:1px solid #30363d;text-align:left}tr:nth-child(2n){background:#161b22}li+li{margin-top:8px}.note{color:var(--muted-foreground,#b1bac4);font-size:13px;margin:12px 0}@media(max-width:600px){article{padding:16px}td,th{padding:8px;font-size:14px}h2{font-size:21px}}`;
+const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>John Martin — local profile draft</title><style>${css}</style><main><p class="note">LOCAL DRAFT · README preview · nothing published</p><article>${content}</article><p class="note">Approximation of GitHub rendering. GitHub controls its own typography and spacing.</p></main></html>`;
+writeFileSync(new URL('preview/index.html', root), html);
+console.log('Generated preview/index.html from README.md');
